@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine AS builder
+FROM golang:1.27-alpine AS builder
 
 # ensure the go install directory is in the PATH
 ARG GOBIN=/usr/local/bin/
@@ -19,21 +19,21 @@ RUN apk --no-cache add --virtual .build-deps \
     && chmod +x /usr/local/bin/yq \
     && curl -sSfL https://golangci-lint.run/install.sh -o /tmp/install.sh \
     && chmod +x /tmp/install.sh \
-    && /tmp/install.sh v2.14.0 \
+    && /tmp/install.sh v2.16.0 \
 	&& npm install -g bun \
     && apk del .build-deps \
     && rm -rf /tmp/* /var/cache/apk/*
 
 # Copy tools from other images
-COPY --from=vektra/mockery:3.8 /usr/local/bin/mockery /bin/mockery
-COPY --from=hairyhenderson/gomplate:v5.3.0 /gomplate /bin/gomplate
-COPY --from=buildkite/agent:4.3 /usr/local/bin/buildkite-agent /bin/buildkite-agent
+COPY --from=vektra/mockery:3.9 /usr/local/bin/mockery /bin/mockery
+COPY --from=hairyhenderson/gomplate:v5.3.1 /gomplate /bin/gomplate
+COPY --from=buildkite/agent:4.18 /usr/local/bin/buildkite-agent /bin/buildkite-agent
 
 # Final stage
-FROM golang:1.27.4-alpine
+FROM golang:1.27-alpine
 
 RUN apk --no-cache add \
-		gcc musl-dev curl jq git npm github-cli bash openssh-client
+		gcc musl-dev curl jq git npm github-cli bash openssh-client helm
 
 # Copy only necessary files from the builder stage
 COPY --from=builder /bin/mockery /bin/mockery
