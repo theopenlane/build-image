@@ -20,7 +20,6 @@ RUN apk --no-cache add --virtual .build-deps \
     && curl -sSfL https://golangci-lint.run/install.sh -o /tmp/install.sh \
     && chmod +x /tmp/install.sh \
     && /tmp/install.sh v2.16.0 \
-	&& npm install -g bun \
     && apk del .build-deps \
     && rm -rf /tmp/* /var/cache/apk/*
 
@@ -41,6 +40,7 @@ COPY --from=builder /bin/gomplate /bin/gomplate
 COPY --from=builder /bin/buildkite-agent /bin/buildkite-agent
 COPY --from=builder /usr/local/lib/node_modules /usr/local/lib/node_modules
 COPY --from=builder /usr/local/bin /usr/local/bin
+COPY --from=oven/bun:1.4-alpine /usr/local/bin/bun /usr/local/bin/bun
 
 RUN git config --global --add safe.directory '*'
 
